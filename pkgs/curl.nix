@@ -25,7 +25,6 @@
   scpSupport = false;
   idnSupport = false;
   ldapSupport = false;
-  rtmpSupport = false;
 }).overrideAttrs
   (old: {
     pname = mkPackageName old.pname static stdenv;
@@ -94,9 +93,10 @@
       export PKG_CONFIG_ALL_STATIC=1
     '';
 
-    # The upstream derivation expects 'bin' and 'devdoc' outputs.
-    # Since we don't build the executable or docs, create placeholders.
-    postInstall = (old.postInstall or "") + ''
-      mkdir -p $bin $devdoc $man
+    # The upstream install hook uses Autotools to install CLI completions.
+    # This CMake build only needs curl-config and the library outputs.
+    postInstall = ''
+      moveToOutput bin/curl-config "$dev"
+      mkdir -p "$bin" "$devdoc" "$man"
     '';
   })

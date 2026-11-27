@@ -34,6 +34,6 @@ stdenv.mkDerivation rec {
     homepage = "https://github.com/google/benchmark";
     description = "A microbenchmark support library";
     platforms = platforms.all;
-    license = licenses.apsl20;
+    license = licenses.asl20;
   };
 }

@@ -48,6 +48,6 @@ stdenv.mkDerivation rec {
     homepage = "https://github.com/eliaskosunen/scnlib";
     description = "scanf for modern C++";
     platforms = platforms.all;
-    license = licenses.apsl20;
+    license = licenses.asl20;
   };
 }

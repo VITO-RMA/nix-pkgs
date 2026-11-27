@@ -1,0 +1,13 @@
+diff --git a/cmake/modules/packages/FindSQLite3.cmake b/cmake/modules/packages/FindSQLite3.cmake
+--- a/cmake/modules/packages/FindSQLite3.cmake
++++ b/cmake/modules/packages/FindSQLite3.cmake
+@@ -190,4 +190,10 @@ if(SQLite3_FOUND)
+     endif()
+   endif()
++  # PROJ's installed CMake config links against the target provided by
++  # CMake's FindSQLite3 module. Make it available when this bundled module
++  # takes precedence in CMAKE_MODULE_PATH.
++  if(NOT TARGET SQLite3::SQLite3)
++    add_library(SQLite3::SQLite3 ALIAS SQLite::SQLite3)
++  endif()
+ endif()

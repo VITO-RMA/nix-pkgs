@@ -35,8 +35,7 @@ libuv.overrideAttrs (old: {
         --replace-fail '    WCHAR cpu_brand[256];' '    char* model = NULL;
       WCHAR cpu_brand[256];' \
         --replace-fail '&(cpu_info->model));' '&model);
-      cpu_info->model = model;' \
-        --replace-fail 'uv__free(cpu_infos[i].model);' 'uv__free((void*) cpu_infos[i].model);'
+      cpu_info->model = model;'
     '';
   separateDebugInfo = !static;
 

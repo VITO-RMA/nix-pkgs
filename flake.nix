@@ -1,7 +1,7 @@
 {
   description = "Reusable static overrides for various libraries";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs =
     { self, nixpkgs, ... }@inputs:
@@ -170,6 +170,8 @@
           final: prev:
           let
             stdenv = prev.stdenv;
+            # These consumers only need zoneinfo data, not target tzdata tools.
+            zoneinfoTzdata = if (stdenv.cc.isZig or false) then final.buildPackages.tzdata else final.tzdata;
           in
           {
             pkg-mod-benchmark = final.callPackage ./pkgs/benchmark.nix {
@@ -330,6 +332,7 @@
 
             pkg-mod-howard-hinnant-date = final.callPackage ./pkgs/howard-hinnant-date.nix {
               inherit static stdenv mkPackageName;
+              tzdata = zoneinfoTzdata;
             };
 
             pkg-mod-hwloc = final.callPackage ./pkgs/hwloc.nix {
@@ -377,6 +380,7 @@
               inherit static stdenv mkPackageName;
               zlib = final.pkg-mod-zlib-compat;
               openssl = final.pkg-mod-openssl;
+              tzdata = zoneinfoTzdata;
             };
 
             pkg-mod-libpqxx = final.callPackage ./pkgs/libpqxx.nix {

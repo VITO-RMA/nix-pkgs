@@ -2,11 +2,13 @@
   lib,
   stdenv,
   howard-hinnant-date,
+  tzdata,
   static ? stdenv.hostPlatform.isStatic,
   mkPackageName,
 }:
 
 (howard-hinnant-date.override {
+  inherit tzdata;
 }).overrideAttrs
   (old: {
     pname = mkPackageName old.pname static stdenv;
