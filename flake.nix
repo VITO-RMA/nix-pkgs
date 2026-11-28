@@ -555,6 +555,7 @@
                   withWayland = isLinuxGlibc && !static;
                   qtbase = final.qt6.qtbase.override (sharedDeps // { libGL = guiLibGL; });
                   qtbaseNative = final.buildPackages.qt6.qtbase;
+                  inherit (final.qt6) darwinVersionInputs;
                   sqlite = final.pkg-mod-sqlite;
                   libpng = final.pkg-mod-libpng;
                   libjpeg = final.pkg-mod-libjpeg;

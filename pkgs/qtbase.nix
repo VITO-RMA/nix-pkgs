@@ -3,6 +3,7 @@
   stdenv,
   qtbase,
   qtbaseNative ? null,
+  darwinVersionInputs,
   static ? stdenv.hostPlatform.isStatic,
   mkPackageName,
   # Minimal dependency overrides
@@ -108,15 +109,18 @@ qtbase'.overrideAttrs (old: {
   ++ lib.optional fontconfigSupport fontconfig
   ++ lib.optional (cups != null && lib.meta.availableOn stdenv.hostPlatform cups) cups;
 
-  # Wayland QPA plugin deps. Dynamically linked on Linux GUI builds.
-  buildInputs = lib.optionals withWayland (
-    lib.filter (x: x != null) [
-      wayland
-      libxkbcommon
-      libdrm
-      libgbm
-    ]
-  );
+  buildInputs =
+    # Preserve Qt's upstream SDK selection even for the headless build.
+    lib.optionals isDarwin darwinVersionInputs
+    # Wayland QPA plugin deps. Dynamically linked on Linux GUI builds.
+    ++ lib.optionals withWayland (
+      lib.filter (x: x != null) [
+        wayland
+        libxkbcommon
+        libdrm
+        libgbm
+      ]
+    );
 
   nativeBuildInputs =
     (old.nativeBuildInputs or [ ])
