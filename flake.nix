@@ -133,11 +133,8 @@
               '';
               gccWin32 = buildPkgs.wrapCCWith {
                 cc = buildPkgs.gcc-unwrapped.override {
-                  # Uss win32 threads instead of posix mcfgthread:
-                  # threadsCross = {
-                  #   model = "win32";
-                  #   package = null;
-                  # };
+                  # Use win32 threads instead of posix mcfgthread:
+                  threadsCross = null;
                 };
                 extraBuildCommands = staticLinkFlagsHook;
               };
