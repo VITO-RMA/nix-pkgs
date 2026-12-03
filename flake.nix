@@ -41,7 +41,14 @@
           portablePlatform = targetPlatform // {
             config = "${targetPlatform.parsed.cpu.name}-any-linux-${targetPlatform.parsed.abi.name}";
           };
-          zig = buildPackages.zig_0_16;
+          zig = buildPackages.zig_0_17;
+          ccLibDir =
+            let
+              inherit (buildPackages.stdenvNoCC) hostPlatform targetPlatform;
+            in
+            "${buildPackages.lib.getLib zig.cc-unwrapped}"
+            + buildPackages.lib.optionalString (targetPlatform != hostPlatform) "/${targetPlatform.config}"
+            + "/lib";
           # Re-wrap the target LLVM tools without nixpkgs glibc. This keeps ar,
           # ranlib, and the linker available without injecting a Nix-store
           # dynamic loader into target executables.
@@ -55,9 +62,11 @@
             bintools = targetBintools;
             libc = null;
             extraPackages = [ ];
-            # Zig 0.16 accepts linker dependency files but currently crashes
-            # while processing them for some CMake targets.
             extraBuildCommands = ''
+              # The Zig compiler shim has no lib directory; Zig supplies its own runtimes.
+              substituteInPlace "$out/nix-support/cc-cflags" --replace-quiet "-B${ccLibDir}" ""
+              substituteInPlace "$out/nix-support/cc-ldflags" --replace-quiet "-L${ccLibDir}" ""
+
               # Zig sets libc++ hardening to NONE before forwarding compiler
               # arguments. Undefine it before Nix selects its hardened mode to
               # avoid a macro-redefinition warning in every C++ translation unit.
@@ -86,7 +95,6 @@
               EOF
 
               cat <<'EOF' >> $out/nix-support/setup-hook
-              appendToVar cmakeFlags "-DCMAKE_LINK_DEPENDS_USE_LINKER=FALSE"
               appendToVar mesonFlags "--cross-file=$NIX_CC/nix-support/zig-meson-cross-file.conf"
               appendToVar mesonFlags "--native-file=$NIX_CC/nix-support/zig-meson-native-file.conf"
               EOF
