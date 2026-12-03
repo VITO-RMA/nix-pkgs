@@ -348,6 +348,11 @@
               inherit static stdenv mkPackageName;
             };
 
+            pkg-mod-libcmaes = final.callPackage ./pkgs/libcmaes.nix {
+              inherit static stdenv mkPackageName;
+              eigen = final.pkg-mod-eigen;
+            };
+
             pkg-mod-libdeflate = final.callPackage ./pkgs/libdeflate.nix {
               inherit static stdenv mkPackageName;
               zlib = final.pkg-mod-zlib-compat;
