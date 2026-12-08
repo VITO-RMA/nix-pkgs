@@ -459,6 +459,10 @@
               zlib = final.pkg-mod-zlib-compat;
             };
 
+            pkg-mod-nanobind = final.callPackage ./pkgs/nanobind.nix {
+              inherit static stdenv mkPackageName;
+            };
+
             pkg-mod-netcdf = final.callPackage ./pkgs/netcdf.nix {
               inherit static stdenv mkPackageName;
               hdf5 = final.pkg-mod-hdf5;
