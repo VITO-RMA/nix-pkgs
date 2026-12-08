@@ -179,6 +179,17 @@
             zoneinfoTzdata = if (stdenv.cc.isZig or false) then final.buildPackages.tzdata else final.tzdata;
           in
           {
+            pkg-mod-arrow-cpp = final.callPackage ./pkgs/arrow-cpp.nix {
+              inherit static stdenv mkPackageName;
+              boost = final.pkg-mod-boost;
+              lz4 = final.pkg-mod-lz4;
+              rapidjson = final.pkg-mod-rapidjson;
+              snappy = final.pkg-mod-snappy;
+              thrift = final.pkg-mod-thrift;
+              zlib = final.pkg-mod-zlib-compat;
+              zstd = final.pkg-mod-zstd;
+            };
+
             pkg-mod-benchmark = final.callPackage ./pkgs/benchmark.nix {
               inherit static stdenv mkPackageName;
             };
@@ -242,8 +253,8 @@
               useMinimalFeatures = false;
               buildMinimalTools = true; # All tools are massive in size when static linking
               useArmadillo = false; # currently not needed in our builds
-              useArrow = false; # currently not added because of additional dependency count
               useCBlosc = false; # currently not needed, required when zarr support is needed
+              arrow-cpp = final.pkg-mod-arrow-cpp;
               curl = final.pkg-mod-curl;
               qhull = final.pkg-mod-qhull;
               cryptopp = final.pkg-mod-cryptopp;
@@ -608,6 +619,10 @@
               qtbase = final.pkg-mod-qtbase;
             };
 
+            pkg-mod-rapidjson = final.callPackage ./pkgs/rapidjson.nix {
+              inherit static stdenv mkPackageName;
+            };
+
             pkg-mod-reproc = final.callPackage ./pkgs/reproc.nix {
               inherit static stdenv mkPackageName;
             };
@@ -617,6 +632,10 @@
             };
 
             pkg-mod-scnlib = final.callPackage ./pkgs/scnlib.nix {
+              inherit static stdenv mkPackageName;
+            };
+
+            pkg-mod-snappy = final.callPackage ./pkgs/snappy.nix {
               inherit static stdenv mkPackageName;
             };
 
@@ -635,6 +654,11 @@
               withSqlite = true;
               sqlite3 = final.pkg-mod-sqlite;
               howard-hinnant-date = final.pkg-mod-howard-hinnant-date.dev;
+            };
+
+            pkg-mod-thrift = final.callPackage ./pkgs/thrift.nix {
+              inherit static stdenv mkPackageName;
+              boost = final.pkg-mod-boost;
             };
 
             pkg-mod-tinyxml-2 = final.callPackage ./pkgs/tinyxml-2.nix {

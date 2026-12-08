@@ -79,8 +79,10 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-sD/ZAOvMWK2+AGw6wgziDsheH+hwUwhd7i2f65cjFKg=";
   };
 
-  patches = [ ./patches/gdal-sqlite-target-alias.patch ]
-    ++ lib.optionals (stdenv.cc.isZig or false) [ ./patches/gdal-zig-runtime-libs.patch ];
+  patches = [
+    ./patches/gdal-sqlite-target-alias.patch
+  ]
+  ++ lib.optionals (stdenv.cc.isZig or false) [ ./patches/gdal-zig-runtime-libs.patch ];
 
   postPatch = lib.optionalString static ''
     # Make gdal use freexl's installed config (FreeXLConfig.cmake)
@@ -143,6 +145,13 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "BUILD_APPS" buildTools)
     (lib.cmakeBool "BUILD_SHARED_LIBS" (!static))
   ]
+  ++ lib.optionals useArrow [
+    (lib.cmakeBool "GDAL_USE_ARROW" true)
+    (lib.cmakeBool "GDAL_USE_PARQUET" true)
+    (lib.cmakeBool "ARROW_USE_STATIC_LIBRARIES" true)
+    (lib.cmakeBool "OGR_ENABLE_DRIVER_PARQUET" true)
+    (lib.cmakeBool "OGR_ENABLE_DRIVER_ARROW" true)
+  ]
   ++ lib.optionals stdenv.hostPlatform.isMusl [
     # Disable float16 support on musl since it lacks proper support
     "-DCMAKE_C_FLAGS=-DGDAL_DISABLE_FLOAT16"
@@ -159,7 +168,7 @@ stdenv.mkDerivation (finalAttrs: {
   buildInputs =
     let
       postgresDeps = lib.optionals usePostgres [ libpq ];
-      arrowDeps = lib.optionals (useArrow && !stdenv.hostPlatform.isDarwin) [ arrow-cpp ];
+      arrowDeps = lib.optionals useArrow [ arrow-cpp ];
       curlDeps = lib.optionals useCurl [ curl ];
       hdfDeps = lib.optionals useHDF [
         hdf4
